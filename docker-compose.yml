@@ -1,52 +1,48 @@
 services:
 
   mcp-austlii:
-    build: ./mcp-austlii
-    container_name: mcp-austlii
+    image: auslaw-mcp:latest
+    container_name: phox-mcp-austlii
     restart: unless-stopped
-    env_file: .env
+    environment:
+      - MCP_TRANSPORT=http
+      - NODE_ENV=production
+      - DEFAULT_OUTPUT_FORMAT=markdown
+      - DEFAULT_SEARCH_LIMIT=10
+      - MAX_SEARCH_LIMIT=50
+      - DEFAULT_SORT_BY=auto
+      - LOG_LEVEL=1
+      - AUSTLII_TIMEOUT=60000
+      # Optional: add JADE_SESSION_COOKIE here if you have jade.io access
     ports:
-      - "${MCP_AUSTLII_PORT:-8100}:8100"
+      - "8100:3000"
     networks:
-      - legal-net
+      - phox-net
     mem_limit: 512m
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8100/health"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-
-  mcp-legislation:
-    build: ./mcp-legislation
-    container_name: mcp-legislation
-    restart: unless-stopped
-    env_file: .env
-    ports:
-      - "${MCP_LEGISLATION_PORT:-8101}:8101"
-    networks:
-      - legal-net
-    mem_limit: 512m
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8101/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      start_period: 15s
 
   frontend:
     build: ./frontend
-    container_name: legal-frontend
+    container_name: phox-frontend
     restart: unless-stopped
-    env_file: .env
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - MCP_AUSTLII_URL=http://mcp-austlii:3000
     ports:
-      - "${FRONTEND_PORT:-8102}:3000"
+      - "8102:3000"
     networks:
-      - legal-net
+      - phox-net
     mem_limit: 256m
     depends_on:
-      - mcp-austlii
-      - mcp-legislation
+      mcp-austlii:
+        condition: service_healthy
 
 networks:
-  legal-net:
+  phox-net:
     driver: bridge
-    name: legal-net
+    name: phox-net

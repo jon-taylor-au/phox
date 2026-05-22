@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "auslaw": {
+      "type": "http",
+      "url": "http://localhost:8100"
+    },
+    "austlii-olexi": {
+      "type": "http",
+      "url": "https://olexi-mcp-root-au-691931843514.australia-southeast1.run.app/"
+    }
+  }
+}
