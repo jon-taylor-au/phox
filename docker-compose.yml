@@ -1,0 +1,52 @@
+services:
+
+  mcp-austlii:
+    build: ./mcp-austlii
+    container_name: mcp-austlii
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${MCP_AUSTLII_PORT:-8100}:8100"
+    networks:
+      - legal-net
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8100/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  mcp-legislation:
+    build: ./mcp-legislation
+    container_name: mcp-legislation
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${MCP_LEGISLATION_PORT:-8101}:8101"
+    networks:
+      - legal-net
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8101/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    container_name: legal-frontend
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${FRONTEND_PORT:-8102}:3000"
+    networks:
+      - legal-net
+    mem_limit: 256m
+    depends_on:
+      - mcp-austlii
+      - mcp-legislation
+
+networks:
+  legal-net:
+    driver: bridge
+    name: legal-net
